@@ -1,0 +1,30 @@
+### Crear una categoría
+POST http://localhost:8080/api/v1/categorias
+Content-Type: application/json
+
+{
+  "id": "cuadradas",
+  "label": "Tortas cuadradas"
+}
+
+### Crear un producto asociado a esa categoría
+POST http://localhost:8080/api/v1/productos
+Content-Type: application/json
+
+{
+  "id": "TC001",
+  "name": "Torta Cuadrada de Chocolate",
+  "price": 45000,
+  "description": "Torta de chocolate para compartir.",
+  "image": "/img/producto_TC001.avif",
+  "stock": 10,
+  "categoria": {
+    "id": "cuadradas"
+  }
+}
+
+### Consultar categorías
+GET http://localhost:8080/api/v1/categorias
+
+### Consultar productos
+GET http://localhost:8080/api/v1/productos

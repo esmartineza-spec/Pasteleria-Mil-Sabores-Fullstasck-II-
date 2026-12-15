@@ -1,2 +1,21 @@
-/node_modules/
-/dist/
+# Dependencies and generated output
+**/node_modules/
+**/target/
+**/dist/
+**/coverage/
+
+# Local IDE settings
+.idea/
+*.iml
+.vscode/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+**/application-local.properties
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db

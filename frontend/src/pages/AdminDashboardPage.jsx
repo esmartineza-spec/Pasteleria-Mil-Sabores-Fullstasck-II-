@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { formatPrice } from '../data/products.js';
 import { listProducts } from '../services/productRepository.js';
 import { listUsers } from '../services/authRepository.js';
@@ -36,34 +35,8 @@ export default function AdminDashboardPage() {
             <header className="admin-dashboard-header">
                 <div>
                     <p className="catalog-eyebrow">Panel de administración</p>
-                    <h1 className="h2">Dashboard</h1>
-                    <p className="text-secondary">
-                        Resumen de la información guardada en esta tienda.
-                    </p>
-                </div>
-
-                <div className="d-flex flex-wrap gap-2">
-                    <Link to="/admin/productos" className="btn btn-primary">
-                        Administrar productos
-                    </Link>
-                    <Link
-                        to="/admin/productos/criticos"
-                        className="btn btn-outline-primary"
-                    >
-                        Productos críticos
-                    </Link>
-                    <Link to="/admin/pedidos" className="btn btn-outline-primary">
-                        Ver pedidos
-                    </Link>
-                    <Link to="/admin/categorias" className="btn btn-outline-primary">
-                        Gestionar categorías
-                    </Link>
-                    <Link to="/admin/usuarios" className="btn btn-outline-primary">
-                        Gestionar usuarios
-                    </Link>
-                    <Link to="/admin/reportes" className="btn btn-outline-primary">
-                        Ver reportes
-                    </Link>
+                    <h1 className="h2">Resumen general</h1>
+                    <p className="text-secondary">Indicadores y pedidos recientes de la pastelería.</p>
                 </div>
             </header>
 

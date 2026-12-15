@@ -2,9 +2,9 @@
 
 **Versión:** 1.0 — Evaluación Parcial 3  
 **Fecha:** 1 de diciembre de 2026  
-**Estado:** borrador pendiente de incorporar capturas reales del sistema
+**Estado:** versión en revisión; pendiente de integrar capturas reales y validar contra la interfaz final.
 
-> Antes de entregar: reemplazar cada espacio de evidencia por una captura tomada de la aplicación final. No incluir contraseñas, tokens, variables secretas ni datos personales reales.
+> Las capturas deben mostrar pantallas sin credenciales, contraseñas ni tokens. Reemplazar los marcadores de evidencia por capturas reales antes de exportar el manual.
 
 ## 1. Introducción
 
@@ -111,9 +111,17 @@ Usar las opciones administrativas para consultar pedidos y, si corresponde, admi
 
 Usar cuentas y productos de demostración. No compartir credenciales, JWT, tokens de renovación ni secretos de configuración. Para una entrega académica, ocultar correos y teléfonos personales en las capturas.
 
-## Lista antes de entregar
+## 9. Evidencias visuales
 
-- [ ] Reemplazar los ocho espacios de evidencia con capturas reales numeradas y legibles.
-- [ ] Verificar el texto contra la versión final de la aplicación.
-- [ ] Eliminar esta lista de trabajo si no se desea incluirla en la versión final.
-- [ ] Exportar o guardar en el formato solicitado por el curso.
+Inserta aquí las capturas reales en el orden indicado y añade un pie breve a cada una. Oculta correos personales, contraseñas, JWT y cualquier secreto antes de guardar las imágenes.
+
+1. **Inicio y catálogo:** vista del catálogo con categorías y búsqueda.
+2. **Detalle y carrito:** producto seleccionado, cantidad y resumen del carrito.
+3. **Checkout:** datos de compra y resumen de precios/descuento, sin información personal real.
+4. **Compra registrada:** confirmación del pedido y código de consulta con datos ficticios.
+5. **Seguimiento:** consulta del pedido por código o historial del cliente.
+6. **Panel administrador:** menú lateral y gestión CRUD de productos/categorías.
+7. **Usuarios y roles:** tabla de usuarios y cambio de rol, si está habilitado en la versión entregada.
+8. **Swagger:** endpoints disponibles y una respuesta satisfactoria, sin mostrar tokens.
+
+> **Pendiente antes de exportar:** sustituir cada indicación por la captura correspondiente y revisar que las imágenes se vean legibles en el documento final.

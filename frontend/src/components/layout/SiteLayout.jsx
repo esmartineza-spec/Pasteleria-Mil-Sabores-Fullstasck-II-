@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { getCurrentUser, logoutUser } from '../../services/authRepository.js';
 import { getCart, subscribeCart} from "../../services/cartRepository.js";
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +20,7 @@ export default function SiteLayout() {
     const [user, setUser] = useState(() => getCurrentUser());
     const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
     const [cartCount, setCartCount] = useState(() =>
         getCart().reduce((total, item) => total + item.quantity, 0)
     );
@@ -69,6 +70,39 @@ export default function SiteLayout() {
 
     function closeMenu() {
         setMenuOpen(false);
+    }
+
+    if (location.pathname.startsWith('/admin')) {
+        const adminLinks = role === 'vendedor'
+            ? [{ to: '/categorias', label: 'Catálogo' }, { to: '/admin/pedidos', label: 'Pedidos' }]
+            : [
+                { to: '/admin', label: 'Resumen', end: true },
+                { to: '/admin/productos', label: 'Productos' },
+                { to: '/admin/productos/criticos', label: 'Stock crítico' },
+                { to: '/admin/pedidos', label: 'Pedidos' },
+                { to: '/admin/categorias', label: 'Categorías' },
+                { to: '/admin/usuarios', label: 'Usuarios' },
+                { to: '/admin/reportes', label: 'Reportes' },
+            ];
+        return (
+            <div className="admin-shell">
+                <aside className={menuOpen ? 'admin-sidebar is-open' : 'admin-sidebar'}>
+                    <NavLink to={role === 'vendedor' ? '/categorias' : '/admin'} className="admin-brand" onClick={closeMenu}>✦ <span>Mil Sabores<small>Administración</small></span></NavLink>
+                    <nav className="admin-navigation" aria-label="Menú administrativo">
+                        {adminLinks.map((link) => <NavLink key={link.to} to={link.to} end={link.end} onClick={closeMenu}>{link.label}</NavLink>)}
+                    </nav>
+                    <NavLink to="/categorias" className="admin-back-link" onClick={closeMenu}>Volver a la tienda</NavLink>
+                </aside>
+                <div className="admin-main">
+                    <header className="admin-topbar">
+                        <button type="button" className="admin-menu-toggle" aria-label="Abrir menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>☰</button>
+                        <div><strong>Panel administrativo</strong><span>Hola, {user?.nombre || user?.email || 'Usuario'}</span></div>
+                        <button type="button" className="admin-logout" onClick={() => { logoutUser(); navigate('/login', { replace: true }); }}>Cerrar sesión</button>
+                    </header>
+                    <main className="admin-content"><Outlet /></main>
+                </div>
+            </div>
+        );
     }
 
     return (

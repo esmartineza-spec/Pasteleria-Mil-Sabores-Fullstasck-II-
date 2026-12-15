@@ -3,7 +3,7 @@
 **Especificación de Requisitos del Software**  
 **Evaluación:** Parcial 3 — DSY1104 Desarrollo Fullstack II  
 **Versión:** 3.0  
-**Fecha:** 1 de diciembre de 2026  
+**Fecha:** 14 de diciembre de 2026  
 **Responsable:** desarrollo individual del proyecto
 
 ## 1. Introducción
@@ -104,13 +104,21 @@ Las relaciones y restricciones definitivas están definidas por las entidades JP
 ## 9. Verificación
 
 Los requisitos se verifican mediante pruebas unitarias del frontend, pruebas de integración del backend y comprobaciones manuales de los flujos y roles. El informe de pruebas debe registrar la fecha, herramienta, escenarios y resultado de la ejecución efectivamente realizada.
-
 ## 10. Trazabilidad de la evaluación
 
-| Área evaluada | Requisitos relacionados | Evidencia prevista |
-|---|---|---|
-| Persistencia y lógica de negocio | RF-01 a RF-07; reglas del negocio | Modelos, servicios, repositorios y datos MySQL. |
-| API CRUD y documentación | RF-01, RF-06, RF-07, RF-11 | Controladores REST y Swagger UI. |
-| Integración | RF-01 a RF-05 | Servicios API del frontend y pruebas de integración. |
-| Seguridad y roles | RF-08 a RF-12; RNF-01 | AuthController, SecurityConfig, rutas y pruebas de autorización. |
-| Calidad y verificación | RNF-02 a RNF-05 | Pruebas automatizadas e informe de resultados. |
+| Área | Requisitos relacionados | Evidencia de verificación |
+| --- | --- | --- |
+| Persistencia y reglas de negocio | RF-01 a RF-07 | Entidades, servicios, repositorios y datos almacenados en MySQL. |
+| API REST y documentación | RF-01, RF-06, RF-07, RF-11 | Controladores REST, Swagger UI y especificación OpenAPI. |
+| Integración frontend-backend | RF-01 a RF-05 | Cliente API del frontend, operaciones CRUD y flujo de pedido. |
+| Seguridad y roles | RF-08 a RF-12; RNF-01 | AuthController, SecurityConfig, JWT y pruebas de acceso por rol. |
+| Calidad y validación | RNF-02 a RNF-05 | Pruebas automatizadas del frontend/backend y comprobaciones manuales documentadas. |
+
+## 11. Documentos relacionados
+
+- [Manual de usuario](Manual_Usuario_Mil_Sabores_EP3.md): tareas para clientes, vendedores y administradores; incorpora evidencias visuales.
+- [Documentación de APIs](Documentacion_APIs.md): rutas, autenticación, solicitudes y códigos de respuesta.
+- [Integración de APIs](Integracion_APIs_Mil_Sabores.md): arquitectura y recorridos de datos entre React, Spring Boot y MySQL.
+- [Especificación OpenAPI](API_Mil_Sabores.yaml): contrato para consulta/importación en herramientas compatibles.
+
+Los nombres de rutas, respuestas y permisos deben mantenerse alineados con Swagger generado por el backend de la versión entregada.

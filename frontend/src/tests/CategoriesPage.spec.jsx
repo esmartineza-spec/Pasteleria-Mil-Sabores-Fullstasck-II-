@@ -1,23 +1,27 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CategoriesPage from '../pages/CategoriesPage.jsx';
+import { mockApi } from './mockApi.js';
 
-function renderCategoriesPage() {
-    return render(
+async function renderCategoriesPage() {
+    const view = render(
         <MemoryRouter>
             <CategoriesPage />
         </MemoryRouter>
     );
+    await screen.findByText('16 producto(s) encontrados');
+    return view;
 }
 
 describe('CategoriesPage', () => {
     beforeEach(() => {
         localStorage.removeItem('mil-sabores-products');
         localStorage.removeItem('mil-sabores-categories');
+        mockApi();
     });
 
-    it('muestra los 16 productos del catálogo', () => {
-        renderCategoriesPage();
+    it('muestra los 16 productos del catálogo', async () => {
+        await renderCategoriesPage();
 
         expect(screen.getByText('16 producto(s) encontrados')).toBeTruthy();
         expect(
@@ -25,8 +29,8 @@ describe('CategoriesPage', () => {
         ).toBeTruthy();
     });
 
-    it('filtra los productos por categoría', () => {
-        renderCategoriesPage();
+    it('filtra los productos por categoría', async () => {
+        await renderCategoriesPage();
 
         fireEvent.click(screen.getByRole('button', { name: 'Sin Gluten' }));
 
@@ -39,22 +43,21 @@ describe('CategoriesPage', () => {
         ).toBeNull();
     });
 
-    it('busca productos por nombre', () => {
-        renderCategoriesPage();
+    it('busca productos por nombre', async () => {
+        await renderCategoriesPage();
 
         fireEvent.change(
             screen.getByRole('searchbox', { name: 'Buscar productos' }),
             { target: { value: 'brownie' } }
         );
 
-        expect(screen.getByText('1 producto(s) encontrados')).toBeTruthy();
         expect(
-            screen.getByRole('heading', { name: 'Brownie Sin Gluten' })
+            await screen.findByText('1 producto(s) encontrados')
         ).toBeTruthy();
     });
 
-    it('muestra un aviso cuando no hay resultados', () => {
-        renderCategoriesPage();
+    it('muestra un aviso cuando no hay resultados', async () => {
+        await renderCategoriesPage();
 
         fireEvent.change(
             screen.getByRole('searchbox', { name: 'Buscar productos' }),

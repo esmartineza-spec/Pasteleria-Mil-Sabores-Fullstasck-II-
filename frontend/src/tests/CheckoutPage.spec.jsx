@@ -7,8 +7,11 @@ import {
     listProducts,
     updateProduct,
 } from '../services/productRepository.js';
+import { mockApi } from './mockApi.js';
 
 describe('CheckoutPage', () => {
+    let api;
+
     beforeEach(() => {
         clearCart();
         localStorage.removeItem('mil-sabores-products');
@@ -17,14 +20,17 @@ describe('CheckoutPage', () => {
         localStorage.removeItem('usuario_mil_sabores_activo');
         localStorage.removeItem('mil-sabores-last-order');
         localStorage.removeItem('mil-sabores-orders');
+        api = mockApi();
     });
 
-    it('muestra un aviso y no permite confirmar si el carrito está vacío', () => {
+    it('muestra un aviso y no permite confirmar si el carrito está vacío', async () => {
         render(
             <MemoryRouter>
                 <CheckoutPage />
             </MemoryRouter>
         );
+
+        await screen.findByRole('heading', { name: 'No hay productos para comprar' });
 
         expect(
             screen.getByRole('heading', { name: 'No hay productos para comprar' })
@@ -37,7 +43,7 @@ describe('CheckoutPage', () => {
         ).toBeNull();
     });
 
-    it('muestra errores si se confirma una compra con el formulario vacío', () => {
+    it('muestra errores si se confirma una compra con el formulario vacío', async () => {
         addToCart('TC001');
 
         render(
@@ -46,6 +52,7 @@ describe('CheckoutPage', () => {
             </MemoryRouter>
         );
 
+        await screen.findByRole('heading', { name: 'Datos de compra' });
         fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }));
 
         expect(screen.getByText('Ingresa tu nombre completo.')).toBeTruthy();
@@ -59,8 +66,22 @@ describe('CheckoutPage', () => {
         expect(localStorage.getItem('mil-sabores-last-order')).toBeNull();
     });
 
-    it('registra una compra con descuento, guarda el pedido y vacía el carrito', () => {
+    it('registra una compra con descuento, guarda el pedido y vacía el carrito', async () => {
         addToCart('TC001');
+        api.setOrderResponse({
+            codigo: 'PED-001',
+            detalles: [{
+                productoId: 'TC001',
+                nombreProducto: 'Torta Cuadrada de Chocolate',
+                precioUnitario: 45000,
+                cantidad: 1,
+            }],
+            subtotal: 45000,
+            descuento: 4500,
+            despacho: 3500,
+            total: 44000,
+            clienteEmail: 'ana@example.com',
+        });
 
         render(
             <MemoryRouter initialEntries={['/checkout']}>
@@ -74,6 +95,7 @@ describe('CheckoutPage', () => {
             </MemoryRouter>
         );
 
+        await screen.findByRole('heading', { name: 'Datos de compra' });
         fireEvent.change(screen.getByLabelText('Nombre completo'), {
             target: { value: 'Ana Prueba' },
         });
@@ -98,6 +120,7 @@ describe('CheckoutPage', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }));
 
+        await screen.findByRole('heading', { name: 'Compra completada' });
         const order = JSON.parse(localStorage.getItem('mil-sabores-last-order'));
 
         expect(order.subtotal).toBe(45000);
@@ -108,13 +131,14 @@ describe('CheckoutPage', () => {
         expect(order.iva).toBe(7025);
         expect(order.accountEmail).toBe('ana@example.com');
         expect(getCart()).toEqual([]);
-        expect(
-            screen.getByRole('heading', { name: 'Compra completada' })
-        ).toBeTruthy();
-        expect(getProductById('TC001').stock).toBe(9);
+        expect(api.fetchSpy.calls.mostRecent().args[0]).toBe(
+            'http://localhost:8080/api/v1/pedidos'
+        );
+        expect(JSON.parse(api.fetchSpy.calls.mostRecent().args[1].body).items)
+            .toEqual([{ productoId: 'TC001', cantidad: 1 }]);
     });
 
-    it('avisa si el cupón es inválido y no aplica descuento', () => {
+    it('avisa si el cupón es inválido y no aplica descuento', async () => {
         addToCart('TC001');
 
         render(
@@ -123,6 +147,7 @@ describe('CheckoutPage', () => {
             </MemoryRouter>
         );
 
+        await screen.findByRole('heading', { name: 'Datos de compra' });
         fireEvent.change(screen.getByLabelText('Código de descuento'), {
             target: { value: 'NO-EXISTE' },
         });
@@ -135,9 +160,10 @@ describe('CheckoutPage', () => {
         expect(screen.getByText('$48.500')).toBeTruthy();
     });
 
-    it('impide confirmar la compra si el producto no tiene stock', () => {
+    it('impide confirmar la compra si el producto no tiene stock', async () => {
         updateProduct('TC001', { stock: 0 });
         addToCart('TC001');
+        api.setOrderError('No hay stock suficiente para Torta Cuadrada de Chocolate.');
 
         render(
             <MemoryRouter>
@@ -145,6 +171,7 @@ describe('CheckoutPage', () => {
             </MemoryRouter>
         );
 
+        await screen.findByRole('heading', { name: 'Datos de compra' });
         fireEvent.change(screen.getByLabelText('Nombre completo'), {
             target: { value: 'Ana Prueba' },
         });
@@ -166,11 +193,9 @@ describe('CheckoutPage', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }));
 
-        expect(
-            screen.getByText(
-                'No hay stock suficiente para Torta Cuadrada de Chocolate.'
-            )
-        ).toBeTruthy();
+        expect(await screen.findByText(
+            'No hay stock suficiente para Torta Cuadrada de Chocolate.'
+        )).toBeTruthy();
         expect(localStorage.getItem('mil-sabores-last-order')).toBeNull();
         expect(getProductById('TC001').stock).toBe(0);
         expect(getCart()).toEqual([{ productId: 'TC001', quantity: 1 }]);
